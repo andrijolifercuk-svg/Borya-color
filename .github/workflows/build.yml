@@ -14,8 +14,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.12"
-      - name: Unpack sources
-        run: unzip -q borya_colors_src.zip
+      - name: Unpack and patch sources
+        run: |
+          unzip -q borya_colors_src.zip
+          python3 -c '
+          p = "borya_colors/src/main/java/net/boryacolors/mixin/SkillArtMixin.java"
+          s = open(p, encoding="utf-8").read()
+          s = s.replace("net.donila.friend.client.skills.SkillArt", "net.minecraft.client.gui.screen.Screen")
+          s = s.replace("method = \"картинка\"", "method = \"render\"")
+          open(p, "w", encoding="utf-8").write(s)
+          '
       - name: Build
         run: cd borya_colors && gradle build --no-daemon
       - uses: actions/upload-artifact@v4
